@@ -1,6 +1,6 @@
 'use client';
 
-import { RevealStagger, FadeIn } from '../animations/Reveal';
+import { FadeIn, RevealStagger } from '../animations/Reveal';
 
 export function About() {
 	return (
@@ -13,9 +13,9 @@ export function About() {
 
 					<FadeIn>
 						<p className="max-w-3xl text-lg leading-relaxed text-muted-foreground">
-							Jestem programistą skupionym na tworzeniu nowoczesnych aplikacji webowych
-							oraz backendów. Lubię budować kompletne rozwiązania - od API i logiki
-							serwerowej, przez automatyzacje, aż po deployment i utrzymanie
+							Jestem programistą skupionym na tworzeniu nowoczesnych aplikacji
+							webowych oraz backendów. Lubię budować kompletne rozwiązania - od API i
+							logiki serwerowej, przez automatyzacje, aż po deployment i utrzymanie
 							infrastruktury.
 							<br />
 							<br />

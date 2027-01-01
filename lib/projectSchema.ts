@@ -5,7 +5,7 @@ export const projectSchema = z.object({
 	slug: z.string().optional(),
 	description: z.string(),
 	status: z
-		.enum(['w-trakcie', 'ukonczony', 'w-przygotowaniu'])
+		.enum(['rozwijany', 'w-trakcie', 'ukonczony', 'w-przygotowaniu'])
 		.optional()
 		.default('w-przygotowaniu'),
 	draft: z.boolean().optional().default(false),
@@ -33,6 +33,7 @@ export const projectSchema = z.object({
 	repo: z.url().optional(),
 	docs: z.url().optional(),
 	preview: z.url().optional(),
+	previewTitle: z.string().optional(),
 
 	scope: z.array(z.string()).optional(),
 

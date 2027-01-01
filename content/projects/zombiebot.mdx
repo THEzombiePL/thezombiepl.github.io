@@ -1,21 +1,34 @@
 ---
 title: ZombieBot
-description: Wielofunkcyjny polski bot Discord wraz z panelem. Jest on dostępny w wersji testowej i jest stale rozwijany oraz aktualizowany.
-status: w-trakcie
+description: Polski bot do moderacji serwerów Discord. Wykrywa próby oszustw i chroni przed rajdami. Reguły ustawisz w panelu WWW.
+status: rozwijany
 slug: zombiebot
-position: 4
+position: 1
 draft: false
-
 demo: https://zombiebot.pl
 
 tech:
-  - Nodejs
-  - EJS
-  - MongoDB
-  - Discord.js
+  - TypeScript
+  - discord.js
+  - Next.js
+  - Bun
+  - ZombieClient
+  - Elysia
+  - PostgreSQL
+  - Drizzle ORM
+  - Redis
+
+hero:
+  src: /images/zombiebot-v2.webp
+  caption: ZombieBot V2 z ochroną przed oszustwami i rajdami
 
 images:
-  - src: /images/zombiebot.webp
-    caption: Logo bota
+  - src: /images/zombiebot-panel.webp
+    caption: Wybór serwera w panelu ZombieBota
 
+scope:
+  - Automatyczna moderacja i ochrona serwera przed masowymi atakami
+  - Wykrywanie podejrzanych linków i analiza tekstu na obrazach za pomocą OCR
+  - Panel do zarządzania ustawieniami poszczególnych serwerów Discord
+  - Komunikacja panelu z botem przez REST API i WebSocket
 ---

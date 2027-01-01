@@ -21,7 +21,7 @@ export function ProjectLinks({ repo, docs, demo }: Props) {
 						rel="noopener noreferrer"
 						className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-primary-foreground hover:opacity-90"
 					>
-						Demo
+						Otwórz stronę
 						<ExternalLink className="h-4 w-4" />
 					</a>
 				)}

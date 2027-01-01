@@ -1,10 +1,10 @@
 'use client';
 
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { FaDiscord, FaEnvelope, FaServer } from 'react-icons/fa6';
 import { FadeIn, RevealStagger, ScaleIn } from '../animations/Reveal';
 import { LightRays } from '../LightRays';
-import { motion } from 'framer-motion';
 
 export function Contact() {
 	return (
@@ -83,7 +83,11 @@ function ContactCard({
 	value: string;
 }) {
 	return (
-		<motion.div whileHover={{ y: -4, scale: 1.02 }} whileTap={{ scale: 0.95 }} className="h-full">
+		<motion.div
+			whileHover={{ y: -4, scale: 1.02 }}
+			whileTap={{ scale: 0.95 }}
+			className="h-full"
+		>
 			<Link
 				href={href}
 				target="_blank"

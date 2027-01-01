@@ -1,8 +1,8 @@
 'use client';
 
 import { FaCloud, FaGears, FaRobot, FaServer } from 'react-icons/fa6';
+import { FadeIn, RevealStagger, ScaleIn } from '../animations/Reveal';
 import { TiltCard } from '../animations/TiltCard';
-import { RevealStagger, FadeIn, ScaleIn } from '../animations/Reveal';
 
 const items = [
 	{
@@ -33,7 +33,9 @@ export function Specialization() {
 			<RevealStagger>
 				<div className="mx-auto max-w-5xl px-4 sm:px-6">
 					<FadeIn>
-						<h2 className="text-2xl font-bold sm:text-3xl tracking-tight">Specjalizacja</h2>
+						<h2 className="text-2xl font-bold sm:text-3xl tracking-tight">
+							Specjalizacja
+						</h2>
 						<p className="mt-3 text-muted-foreground sm:mt-4">
 							Tym zajmuję się na co dzień.
 						</p>
@@ -56,7 +58,9 @@ export function Specialization() {
 
 										<h3 className="mb-2 font-semibold text-lg">{item.title}</h3>
 
-										<p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+										<p className="text-sm text-muted-foreground leading-relaxed">
+											{item.desc}
+										</p>
 									</div>
 								</TiltCard>
 							</ScaleIn>

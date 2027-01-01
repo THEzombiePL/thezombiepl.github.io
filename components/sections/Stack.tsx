@@ -14,7 +14,7 @@ import {
 	SiTypescript,
 } from 'react-icons/si';
 import { Magnetic } from '../animations/Magnetic';
-import { RevealStagger, FadeIn, SlideIn } from '../animations/Reveal';
+import { FadeIn, RevealStagger, SlideIn } from '../animations/Reveal';
 
 const techStack = [
 	{
@@ -108,7 +108,11 @@ export function Stack() {
 
 					<div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 						{techStack.map((group, i) => (
-							<SlideIn direction={i % 2 === 0 ? 'left' : 'right'} key={group.category} className="h-full">
+							<SlideIn
+								direction={i % 2 === 0 ? 'left' : 'right'}
+								key={group.category}
+								className="h-full"
+							>
 								<div
 									className="
 										h-full group relative rounded-2xl border border-border bg-background/50 p-6

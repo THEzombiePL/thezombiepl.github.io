@@ -1,129 +1,63 @@
-'use client';
-
-import Image from 'next-export-optimize-images/image';
+import Image from 'next/image';
 import Link from 'next/link';
-import { FaCheck, FaHourglassHalf } from 'react-icons/fa6';
+import { ProjectStatus } from '@/components/pages/projects/ProjectStatus';
 import { TechCover } from '@/components/TechCover';
 import { Badge } from '@/components/ui/badge';
-import { motion } from 'framer-motion';
 import { withBasePath } from '@/lib/basePath';
 import type { Project } from '@/lib/mdx';
 
-const statusConfig = {
-	ukonczony: {
-		label: 'Ukończony',
-		icon: <FaCheck className="text-[10px]" />,
-		className:
-			'bg-primary text-primary-foreground shadow-lg backdrop-blur-md ring-1 ring-primary/40',
-	},
-	'w-trakcie': {
-		label: 'W trakcie',
-		icon: <FaHourglassHalf className="text-[10px]" />,
-		className: 'bg-yellow-500 text-black shadow-lg backdrop-blur-md ring-1 ring-yellow-500/40',
-	},
-	'w-przygotowaniu': {
-		label: 'W przygotowaniu',
-		icon: <FaHourglassHalf className="text-[10px]" />,
-		className: 'bg-yellow-500 text-black shadow-lg backdrop-blur-md ring-1 ring-yellow-500/40',
-	},
-} as const;
-
-export function ProjectCard({
-	slug,
-	title,
-	description,
-	status,
-	tech,
-	hero,
-	featured,
-}: Project & { position?: number }) {
+export function ProjectCard({ slug, title, description, status, tech, hero, featured }: Project) {
+	const logoBackground: Record<string, string> = {
+		h2pbot: 'bg-linear-to-tr from-[#102954] to-[#1d3672]',
+		cordkit: 'bg-[#01041b]',
+	};
 	return (
-		<motion.div
-			whileHover={{ y: -8, scale: 1.02 }}
-			whileTap={{ scale: 0.98 }}
-			transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-			className="
-				group relative overflow-hidden rounded-xl border
-				h-90 w-full bg-card shadow-sm
-				transition-colors duration-500
-				hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.2)]
-				border-primary/10 hover:border-primary/30
-			"
+		<Link
+			href={`/projekt/${slug}`}
+			prefetch={false}
+			className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
 		>
-			{/* BG ON HOVER */}
-			<div className="absolute inset-0 -z-10 bg-linear-to-br from-primary/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-			{/* LINK */}
-			<Link
-				prefetch={false}
-				href={`/projekt/${slug}`}
-				className="absolute inset-0 z-20"
-				aria-label={`Zobacz projekt ${title}`}
-			/>
-
-			{/* FEATURED */}
-			{featured && (
-				<div className="absolute left-3 top-3 z-30">
-					<Badge className="bg-primary text-primary-foreground">Featured</Badge>
-				</div>
-			)}
-
-			{/* STATUS */}
-			<div className="absolute right-3 top-3 z-30">
-				<div
-					className={`
-						flex items-center gap-1.5
-						rounded-full px-2.5 py-1 text-xs font-medium
-						transition-transform duration-300
-						group-hover:scale-105
-						${statusConfig[status].className}
-					`}
-				>
-					<span className="text-sm">{statusConfig[status].icon}</span>
-					<span>{statusConfig[status].label}</span>
-				</div>
+			<div
+				className={`relative aspect-video overflow-hidden border-b border-border/50 ${logoBackground[slug] ?? 'bg-muted/40'}`}
+			>
+				{hero ? (
+					<Image
+						src={withBasePath(hero.src)}
+						alt={hero.caption ?? title}
+						fill
+						unoptimized={hero.src.endsWith('.svg')}
+						sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
+						className={
+							logoBackground[slug]
+								? 'object-contain [mask-image:linear-gradient(to_right,transparent_22%,black_32%,black_68%,transparent_78%)]'
+								: hero.type === 'logo'
+									? 'object-cover object-[50%_60%]'
+									: 'object-cover object-top motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105'
+						}
+					/>
+				) : (
+					<TechCover tech={tech} />
+				)}
 			</div>
-			{/* COVER */}
-			<div className="relative h-40 overflow-hidden">
-				<div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-					{hero ? (
-						<Image
-							// src={hero.src}
-							src={withBasePath(hero.src)}
-							alt={hero.caption ?? title}
-							fill
-							className="object-cover"
-						/>
-					) : (
-						<TechCover tech={tech} />
-					)}
+			<div className="flex flex-1 flex-col gap-3 p-5">
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<h3 className="text-xl font-semibold leading-tight tracking-tight">{title}</h3>
+					<ProjectStatus status={status} />
 				</div>
-				{/* <div className="absolute inset-0 bg-primary/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> */}
-			</div>
-
-			{/* BODY */}
-			<div className="flex h-50 flex-col px-6 py-4">
-				{/* TITLE */}
-				<h3 className="mb-2 line-clamp-2 min-h-12 text-lg font-semibold leading-tight">
-					{title}
-				</h3>
-
-				{/* TAGI */}
-				<div className="mb-3 flex min-h-7 gap-2 overflow-hidden">
+				{featured && <span className="text-xs text-primary">Wyróżniony</span>}
+				<p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+				<div className="mt-auto flex flex-wrap gap-2 pt-2">
 					{tech.slice(0, 3).map((t) => (
-						<Badge key={t} variant="outline" className="text-xs">
+						<Badge
+							key={t}
+							variant="outline"
+							className="max-w-full whitespace-normal text-xs font-medium"
+						>
 							{t}
 						</Badge>
 					))}
 				</div>
-
-				{/* DESCRIPTION */}
-				<p className="mt-auto line-clamp-3 text-sm text-muted-foreground">{description}</p>
 			</div>
-
-			{/* BORDER GLOW */}
-			<div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-				<div className="absolute inset-0 rounded-xl ring-2 ring-primary/20 blur-[2px]" />
-			</div>
-		</motion.div>
+		</Link>
 	);
 }

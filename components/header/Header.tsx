@@ -9,7 +9,7 @@ import {
 } from 'framer-motion';
 import type { LucideIcon } from 'lucide-react';
 import { Folder, Mail, Menu, User, X } from 'lucide-react';
-import Image from 'next-export-optimize-images/image';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -159,7 +159,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 				layout
 				className={cn(
 					'pointer-events-auto relative z-50 mx-auto w-full',
-					isFloating ? 'px-3 pt-3 sm:px-4 sm:pt-4' : 'px-0 pt-0'
+					isFloating ? 'px-3 pt-3 sm:px-4 sm:pt-4' : 'px-0 pt-0',
 				)}
 				transition={springConfig}
 			>
@@ -203,6 +203,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 								onClick={closeMenu}
 							>
 								<Image
+									unoptimized
 									src={withBasePath('/images/thezombiepl.webp')}
 									alt={siteName}
 									width={40}

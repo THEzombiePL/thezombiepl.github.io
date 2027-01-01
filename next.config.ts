@@ -1,22 +1,22 @@
 import type { NextConfig } from 'next';
-import withExportImages from 'next-export-optimize-images';
-const getBasePath = (): string => {
-	const raw = process.env.NEXT_PUBLIC_REPO_NAME || process.env.GITHUB_REPOSITORY?.split('/')[1] || '';
-	if (!raw) return '';
-	const cleaned = raw.replace(/^\/+|\/+$/g, '');
-	if (cleaned.endsWith('.github.io')) return '';
-	return cleaned ? `/${cleaned}` : '';
-};
+import { getBasePath } from './lib/basePath';
+import widths from './lib/image-widths.json';
 
 const basePath = getBasePath();
 
 const nextConfig: NextConfig = {
 	output: 'export',
 	basePath,
-	assetPrefix: basePath,
+	env: { NEXT_PUBLIC_REPO_NAME: basePath },
+	images: {
+		loader: 'custom',
+		loaderFile: './lib/imageLoader.ts',
+		deviceSizes: [...widths, 1600],
+		imageSizes: [],
+		unoptimized: process.env.NODE_ENV === 'development',
+	},
 	trailingSlash: true,
-
 
 	transpilePackages: ['next-mdx-remote'],
 };
-export default withExportImages(nextConfig);
+export default nextConfig;

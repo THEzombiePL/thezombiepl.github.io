@@ -1,11 +1,10 @@
 'use client';
 
-import Image from 'next-export-optimize-images/image';
+import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { FaDiscord, FaGithub } from 'react-icons/fa6';
 import { withBasePath } from '@/lib/basePath';
-
-import { useState, useEffect } from 'react';
 
 export function Footer() {
 	const [year, setYear] = useState<number>(2026);
@@ -22,6 +21,7 @@ export function Footer() {
 					<div className="flex flex-col items-center text-center lg:items-start lg:text-left">
 						<div className="flex items-center gap-2">
 							<Image
+								unoptimized
 								src={withBasePath('/images/thezombiepl.webp')}
 								alt="THEzombiePL"
 								width={36}

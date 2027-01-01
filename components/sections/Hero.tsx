@@ -2,8 +2,8 @@
 
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { scrollToSection } from '@/lib/scrollToSection';
+import { BlurIn, FadeIn, RevealStagger, ScaleIn } from '../animations/Reveal';
 import { LightRays } from '../LightRays';
-import { RevealStagger, BlurIn, FadeIn, ScaleIn } from '../animations/Reveal';
 
 export function Hero() {
 	const prefersReducedMotion = useReducedMotion();
@@ -30,14 +30,15 @@ export function Hero() {
 				<RevealStagger faster>
 					<BlurIn>
 						<h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight">
-							Hej, jestem <span className="text-primary inline-block">THEzombiePL</span>
+							Hej, jestem{' '}
+							<span className="text-primary inline-block">THEzombiePL</span>
 						</h1>
 					</BlurIn>
 
 					<FadeIn>
 						<p className="mt-6 text-xl text-muted-foreground max-w-2xl mx-auto">
-							Tworzę nowoczesne aplikacje webowe, backendy i automatyzacje. Pracuję głównie z
-							Next.js, TypeScript, Node.js oraz infrastrukturą self-hosted.
+							Tworzę nowoczesne aplikacje webowe, backendy i automatyzacje. Pracuję
+							głównie z Next.js, TypeScript, Node.js oraz infrastrukturą self-hosted.
 						</p>
 					</FadeIn>
 
