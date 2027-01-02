@@ -1,12 +1,6 @@
 .preview {
-	--subtle: #384c50;
-	--chip-text: #233c40;
-}
-@media (prefers-color-scheme: dark) {
-	.preview {
-		--subtle: #c2d6d2;
-		--chip-text: #d6f6ef;
-	}
+	--subtle: #c2d6d2;
+	--chip-text: #d6f6ef;
 }
 .preview .title {
 	display: flex;

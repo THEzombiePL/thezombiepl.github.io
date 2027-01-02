@@ -2,31 +2,17 @@
 	font-family: var(--mix-font), sans-serif;
 }
 .page {
-	--surface: #f9fafb;
-	--subtle: #45565b;
-	--divider: #101c2029;
-	--outline: #bdceca;
-	--chip: #e9efee;
-	--chip-text: #304549;
-	--gallery: #dfe3e9;
-	--feature: #efeefe;
-	--mint: #026269;
+	--surface: #0c1819;
+	--subtle: #b6c9c7;
+	--divider: #c0e8df29;
+	--outline: #405957;
+	--chip: #1b3231;
+	--chip-text: #c4e6dd;
+	--gallery: #1b2c30;
+	--feature: #12282a;
+	--mint: var(--sea);
 	background: var(--surface);
-	color: var(--navy);
-}
-@media (prefers-color-scheme: dark) {
-	.page {
-		--surface: #0c1819;
-		--subtle: #b6c9c7;
-		--divider: #c0e8df29;
-		--outline: #405957;
-		--chip: #1b3231;
-		--chip-text: #c4e6dd;
-		--gallery: #1b2c30;
-		--feature: #12282a;
-		--mint: var(--sea);
-		color: #edf6f4;
-	}
+	color: #edf6f4;
 }
 .bound,
 .hero,

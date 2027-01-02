@@ -1,5 +1,4 @@
 .studio.studio {
-	--navy: #101c20;
 	--hero: #071413;
 	--sea: #85f3cb;
 	--mint: var(--sea);
@@ -252,38 +251,22 @@
 	border-color: currentColor;
 }
 .featured {
-	--canvas: #efeefe;
-	--mint: #5648b0;
-	--button: var(--navy);
-	--on-button: white;
+	--halo: 0.13;
+	--canvas: #1a1b30;
+	--mint: #c3baff;
+	--button: #f1f5fa;
+	--on-button: #101c20;
 	background: var(--canvas);
 	border-radius: clamp(26px, 4vw, 68px) clamp(26px, 4vw, 68px) 0 0;
 	transition: background 0.5s;
 }
 .featured:has([data-work="cordkit"]) {
-	--canvas: #c7f1ee;
-	--mint: #026269;
+	--canvas: #0b2b30;
+	--mint: #7ee8e0;
 }
 .featured:has([data-work="bienieckiremonty"]) {
-	--canvas: #ffdfb9;
-	--mint: #924015;
-}
-@media (prefers-color-scheme: dark) {
-	.featured {
-		--halo: 0.13;
-		--canvas: #1a1b30;
-		--mint: #c3baff;
-		--button: #f1f5fa;
-		--on-button: #101c20;
-	}
-	.featured:has([data-work="cordkit"]) {
-		--canvas: #0b2b30;
-		--mint: #7ee8e0;
-	}
-	.featured:has([data-work="bienieckiremonty"]) {
-		--canvas: #2b211e;
-		--mint: #ffbd82;
-	}
+	--canvas: #2b211e;
+	--mint: #ffbd82;
 }
 .featured [data-work] {
 	position: relative;
