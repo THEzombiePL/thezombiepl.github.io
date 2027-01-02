@@ -47,10 +47,17 @@ export function PortfolioHeader({ contactHref }: { contactHref: string }) {
 	const active = spied ?? (isProject ? 'projects' : null);
 
 	const navItems = [
-		{ id: 'projects', label: 'Projekty', href: '/#projects', local: isHome },
-		{ id: 'about', label: 'O mnie', href: '/#about', local: isHome },
+		{
+			id: 'projects',
+			targetId: 'featured',
+			label: 'Projekty',
+			href: '/#featured',
+			local: isHome,
+		},
+		{ id: 'about', targetId: 'about', label: 'O mnie', href: '/#about', local: isHome },
 		{
 			id: 'contact',
+			targetId: 'contact',
 			label: 'Kontakt',
 			href: contactHref,
 			local: contactHref === '#contact',
@@ -87,7 +94,7 @@ export function PortfolioHeader({ contactHref }: { contactHref: string }) {
 									onClick={(e) => {
 										if (item.local) {
 											e.preventDefault();
-											scrollToSection(item.id);
+											scrollToSection(item.targetId);
 										}
 									}}
 								>
