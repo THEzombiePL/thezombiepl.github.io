@@ -1,11 +1,15 @@
 import { ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
 import { FaDiscord, FaGithub } from 'react-icons/fa6';
 import { externalLink } from '@/lib/externalLink';
+import { BackToTop } from './BackToTop';
 import mix from './mix.module.css';
 import { PortfolioShell } from './PortfolioShell';
 import s from './studio.module.css';
 
 export default function PortfolioLayout({ children }: { children: React.ReactNode }) {
+	const year = new Date().getFullYear();
+
 	return (
 		<PortfolioShell contactHref="#contact">
 			{children}
@@ -25,6 +29,14 @@ export default function PortfolioLayout({ children }: { children: React.ReactNod
 							<FaGithub /> GitHub <ArrowUpRight />
 						</a>
 					</div>
+				</div>
+				<div className={`${mix.bound} ${s.footerBar}`}>
+					<span>© {year} THEzombiePL</span>
+					<nav aria-label="Stopka" className={s.footerLinks}>
+						<Link href="/#featured">Projekty</Link>
+						<Link href="/#about">O mnie</Link>
+						<BackToTop className={s.backToTop} />
+					</nav>
 				</div>
 			</footer>
 		</PortfolioShell>

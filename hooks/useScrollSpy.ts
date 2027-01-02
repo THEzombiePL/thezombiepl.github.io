@@ -62,10 +62,19 @@ export function useScrollSpy(sections: SectionSpyEntry[]) {
 				if (!el) continue;
 
 				const rect = el.getBoundingClientRect();
-				const line = i === lastIndex && lastIndex > 0 ? lastTriggerLine : triggerLine;
+				const isLast = i === lastIndex;
+				const line = isLast && lastIndex > 0 ? lastTriggerLine : triggerLine;
 				// Last section whose top passed its trigger line stays active until the next one starts
 				if (rect.top <= line) {
 					currentNav = navId;
+				} else if (isLast && window.scrollY > 80) {
+					// Short bottom sections (like footer/contact) may never reach the upper trigger line on desktop
+					const visiblePx =
+						Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, offset);
+					const effectiveHeight = Math.min(rect.height, window.innerHeight - offset);
+					if (effectiveHeight > 0 && visiblePx >= effectiveHeight * 0.72) {
+						currentNav = navId;
+					}
 				}
 			}
 

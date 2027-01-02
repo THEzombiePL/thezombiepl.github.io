@@ -289,11 +289,11 @@
 
 .contact {
 	--mint: var(--sea);
-	padding-block: clamp(64px, 7vw, 120px);
+	padding-block: clamp(64px, 7vw, 120px) clamp(32px, 3.5vw, 48px);
 	color: #f2f8f6;
 	background: radial-gradient(ellipse at 85% 130%, #14493e, transparent 58%), var(--hero);
 }
-.contact > :where(div) {
+.contact > :where(div:first-child) {
 	display: grid;
 	grid-template-columns: 1fr minmax(280px, 31%);
 	gap: 6vw;
@@ -348,8 +348,37 @@
 	background: #164138;
 	border-color: var(--sea);
 }
+.footerBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 28px;
+	margin-top: clamp(48px, 5vw, 80px);
+	padding-top: 26px;
+	border-top: 1px solid #ffffff1c;
+	font-size: 14px;
+	color: #9db5b0;
+}
+.footerLinks {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 24px;
+}
+.backToTop {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: inherit;
+	font-size: inherit;
+}
+.footerLinks a:hover,
+.backToTop:hover {
+	color: var(--sea);
+}
 @media (max-width: 800px) {
-	.contact > :where(div) {
+	.contact > :where(div:first-child) {
 		grid-template-columns: 1fr;
 		gap: 36px;
 	}
