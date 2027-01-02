@@ -27,9 +27,9 @@ interface NavLink {
 }
 
 const navLinks: NavLink[] = [
-	{ label: 'O mnie', href: '/#about', icon: User },
-	{ label: 'Projekty', href: '/#projects', icon: Folder },
-	{ label: 'Kontakt', href: '/#contact', icon: Mail },
+	{ label: 'O mnie', href: '/old/#about', icon: User },
+	{ label: 'Projekty', href: '/old/#projects', icon: Folder },
+	{ label: 'Kontakt', href: '/old/#contact', icon: Mail },
 	{
 		label: 'Discord',
 		href: 'https://discord.gg/MsfFy8ZdJf',
@@ -70,6 +70,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 	const [open, setOpen] = useState(false);
 	const [isFloating, setIsFloating] = useState(false);
 	const pathname = usePathname();
+	const isHome = pathname === '/old' || pathname === '/old/';
 	const reduceMotion = useReducedMotion();
 	const { scrollY } = useScroll();
 
@@ -122,7 +123,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 		return () => mq.removeEventListener('change', onChange);
 	}, [closeMenu]);
 
-	const sections = useMemo(() => (pathname === '/' ? spySections : []), [pathname]);
+	const sections = useMemo(() => (isHome ? spySections : []), [isHome]);
 
 	const active = useScrollSpy(sections);
 
@@ -198,7 +199,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 						>
 							{/* LOGO */}
 							<Link
-								href="/"
+								href="/old/"
 								className="group relative z-10 flex min-h-10 min-w-0 items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:min-h-11 sm:gap-2"
 								onClick={closeMenu}
 							>
@@ -224,7 +225,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 										const isExternalLink = isExternal(link.href);
 										const isActive =
 											!isExternalLink &&
-											pathname === '/' &&
+											isHome &&
 											sectionId !== null &&
 											sectionId === active;
 
@@ -241,7 +242,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 													onClick={(e) => {
 														if (
 															!isExternalLink &&
-															pathname === '/' &&
+															isHome &&
 															sectionId
 														) {
 															e.preventDefault();
@@ -349,7 +350,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 										const isExternalLink = isExternal(link.href);
 										const isActive =
 											!isExternalLink &&
-											pathname === '/' &&
+											isHome &&
 											sectionId !== null &&
 											sectionId === active;
 
@@ -379,7 +380,7 @@ export function Header({ siteName = 'THEzombiePL' }) {
 													onClick={(e) => {
 														if (
 															!isExternalLink &&
-															pathname === '/' &&
+															isHome &&
 															sectionId
 														) {
 															e.preventDefault();

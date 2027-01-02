@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { FaDiscord, FaEnvelope, FaServer } from 'react-icons/fa6';
+import { externalLink } from '@/lib/externalLink';
 import { FadeIn, RevealStagger, ScaleIn } from '../animations/Reveal';
 import { LightRays } from '../LightRays';
 
@@ -90,7 +91,7 @@ function ContactCard({
 		>
 			<Link
 				href={href}
-				target="_blank"
+				{...(href.startsWith('https://') ? externalLink : {})}
 				className="group relative flex h-full flex-col items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md p-6 transition-all duration-300 hover:border-primary/30 hover:bg-primary/[0.03]"
 			>
 				<div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform duration-300 group-hover:scale-110">

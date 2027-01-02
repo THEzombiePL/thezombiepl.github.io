@@ -1,6 +1,5 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { getHeaderOffset, isDocumentScrollLocked } from '@/lib/scrollToSection';
 
@@ -10,11 +9,10 @@ export type SectionSpyEntry = {
 	navId: string;
 };
 
-function syncHash(navId: string | null) {
+function syncHash(navId: string | null, path: string) {
 	if (typeof window === 'undefined') return;
-	if (window.location.pathname !== '/') return;
+	if (window.location.pathname !== path) return;
 
-	const path = window.location.pathname;
 	const next = navId ? `#${navId}` : '';
 
 	if (navId) {
@@ -32,18 +30,19 @@ function syncHash(navId: string | null) {
  */
 export function useScrollSpy(sections: SectionSpyEntry[]) {
 	const [active, setActive] = useState<string | null>(null);
-	const pathname = usePathname();
+
 	const activeRef = useRef<string | null>(null);
 
 	useEffect(() => {
-		if (pathname !== '/' || !sections.length) {
+		if (!sections.length) {
 			activeRef.current = null;
 			setActive(null);
 			return;
 		}
 
+		const path = window.location.pathname;
 		const onScroll = () => {
-			if (window.location.pathname !== '/') return;
+			if (window.location.pathname !== path) return;
 
 			// Body is position:fixed while the mobile menu is open.
 			// scrollY≈0 and a collapsed scrollHeight make nearBottom always true → false #contact.
@@ -84,7 +83,7 @@ export function useScrollSpy(sections: SectionSpyEntry[]) {
 
 			// Side effects MUST stay outside setState - Next.js Router listens to
 			// history.replaceState and would throw "update Router while rendering Header"
-			queueMicrotask(() => syncHash(currentNav));
+			queueMicrotask(() => syncHash(currentNav, path));
 		};
 
 		window.addEventListener('scroll', onScroll, { passive: true });
@@ -95,7 +94,7 @@ export function useScrollSpy(sections: SectionSpyEntry[]) {
 			window.removeEventListener('scroll', onScroll);
 			window.removeEventListener('resize', onScroll);
 		};
-	}, [pathname, sections]);
+	}, [sections]);
 
 	return active;
 }

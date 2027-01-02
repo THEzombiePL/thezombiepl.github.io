@@ -7,18 +7,15 @@ import { withBasePath } from '@/lib/basePath';
 import type { Project } from '@/lib/mdx';
 
 export function ProjectCard({ slug, title, description, status, tech, hero, featured }: Project) {
-	const logoBackground: Record<string, string> = {
-		h2pbot: 'bg-linear-to-tr from-[#102954] to-[#1d3672]',
-		cordkit: 'bg-[#01041b]',
-	};
 	return (
 		<Link
-			href={`/projekt/${slug}`}
+			href={`/old/projekt/${slug}/`}
 			prefetch={false}
 			className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/70 bg-card transition-colors hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
 		>
 			<div
-				className={`relative aspect-video overflow-hidden border-b border-border/50 ${logoBackground[slug] ?? 'bg-muted/40'}`}
+				className="relative aspect-video overflow-hidden border-b border-border/50 bg-muted/40"
+				style={{ background: hero?.background }}
 			>
 				{hero ? (
 					<Image
@@ -28,7 +25,7 @@ export function ProjectCard({ slug, title, description, status, tech, hero, feat
 						unoptimized={hero.src.endsWith('.svg')}
 						sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw"
 						className={
-							logoBackground[slug]
+							hero.background
 								? 'object-contain [mask-image:linear-gradient(to_right,transparent_22%,black_32%,black_68%,transparent_78%)]'
 								: hero.type === 'logo'
 									? 'object-cover object-[50%_60%]'

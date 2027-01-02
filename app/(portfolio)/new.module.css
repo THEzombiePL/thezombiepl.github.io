@@ -1,0 +1,236 @@
+.preview {
+	--subtle: #384c50;
+	--chip-text: #233c40;
+}
+@media (prefers-color-scheme: dark) {
+	.preview {
+		--subtle: #c2d6d2;
+		--chip-text: #d6f6ef;
+	}
+}
+.preview .title {
+	display: flex;
+	align-items: center;
+	gap: 6px 16px;
+	flex-wrap: wrap;
+}
+.title small {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	letter-spacing: 0;
+	font-size: 14px;
+	color: var(--subtle);
+	font-weight: 500;
+}
+.title small:before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.5;
+}
+.title small[data-status="rozwijany"] {
+	color: var(--mint);
+}
+.title small[data-status="rozwijany"]:before {
+	opacity: 1;
+}
+.preview .title + span {
+	font-size: clamp(17px, 1.15vw, 19px);
+}
+.story {
+	background: var(--feature);
+	padding-block: clamp(54px, 5vw, 86px);
+}
+.pair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	margin-top: clamp(34px, 4vw, 60px);
+}
+.pair article {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+}
+.pair article:where(:first-child) {
+	padding-right: clamp(24px, 4vw, 70px);
+}
+.pair article + article {
+	padding-left: clamp(24px, 4vw, 70px);
+	border-left: 1px solid var(--divider);
+}
+.pair strong {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--mint);
+	font-size: 19px;
+}
+.pair img {
+	border-radius: 11px;
+}
+.pair h3 {
+	margin-top: 22px;
+	font-size: clamp(25px, 2.1vw, 36px);
+	line-height: 1.16;
+	letter-spacing: -0.035em;
+}
+.pair p {
+	flex: 1;
+	margin-top: 16px;
+	max-width: 52ch;
+	color: var(--subtle);
+	font-size: clamp(17px, 1.22vw, 20px);
+}
+.pair :where(article) > div {
+	width: 100%;
+}
+@media (max-width: 1020px) {
+	.pair {
+		grid-template-columns: 1fr;
+		gap: 36px;
+	}
+	.pair article:where(:first-child) {
+		padding-right: 0;
+	}
+	.pair article + article {
+		padding: 36px 0 0;
+		border-left: 0;
+		border-top: 1px solid var(--divider);
+	}
+	.pair p {
+		max-width: 64ch;
+	}
+}
+.columns {
+	width: min(88%, 1350px);
+	margin: auto;
+	display: grid;
+	grid-template-columns: 40% minmax(0, 1fr);
+	align-items: center;
+	gap: 7%;
+}
+
+.label {
+	display: block;
+	color: var(--mint);
+	margin-bottom: 18px;
+	font-size: 18px;
+}
+.detail {
+	--surface: #071413;
+	--subtle: #bed2ce;
+	--divider: #ffffff26;
+	--feature: #12282a;
+	--chip: #183433;
+	border-top: 1px solid var(--divider);
+	padding-block: 42px;
+}
+.detail .columns {
+	width: 100%;
+}
+.detail p {
+	margin-top: 20px;
+	line-height: 1.6;
+	color: var(--subtle);
+	font-size: 18px;
+}
+.detail .columns a:hover {
+	color: var(--surface);
+	background: #abffde;
+}
+.detail .columns a:not(:first-child):hover {
+	color: var(--surface);
+}
+.flow {
+	display: grid;
+	gap: 24px;
+}
+.flow div {
+	position: relative;
+	background: var(--feature);
+	padding: 17px 24px;
+	border-radius: 12px;
+	color: var(--subtle);
+}
+.flow b {
+	display: block;
+	color: var(--mint);
+	font-size: 20px;
+}
+.flow div + div:before {
+	content: "";
+	position: absolute;
+	top: -24px;
+	height: 24px;
+	left: 36px;
+	border-left: 2px dashed var(--mint);
+}
+.tools div {
+	padding-block: 20px;
+	display: grid;
+	grid-template-columns: 30% 1fr;
+	gap: 12px;
+	font-size: clamp(17px, 1.18vw, 21px);
+}
+.tools div:where(:first-child) {
+	padding-top: 0;
+}
+.tools div + div {
+	border-top: 1px solid var(--divider);
+}
+.tools dt {
+	color: var(--mint);
+	font-weight: 660;
+}
+.repo,
+.stats {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.repo {
+	font-size: 22px;
+	font-weight: 630;
+}
+.stats {
+	margin-left: auto;
+	gap: 6px;
+	font-size: 15px;
+	font-weight: 500;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+.stats svg:nth-child(2) {
+	margin-left: 10px;
+}
+.preview a:has(.stats) > svg:last-child {
+	margin-left: 0;
+}
+@media (max-width: 940px) {
+	.columns {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 34px;
+	}
+	.tools div {
+		grid-template-columns: 1fr;
+		gap: 5px;
+	}
+}
+@media (max-width: 540px) {
+	.preview a:has(.stats) {
+		gap: 8px;
+		font-size: 17px;
+	}
+	.stats {
+		font-size: 13px;
+	}
+	.stats svg:nth-child(2) {
+		margin-left: 2px;
+	}
+	.preview .title + span {
+		font-size: 16px;
+	}
+}

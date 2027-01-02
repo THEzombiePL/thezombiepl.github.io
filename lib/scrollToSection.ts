@@ -114,7 +114,7 @@ export function lockDocumentScroll() {
 	document.addEventListener('touchmove', preventTouchScroll, { passive: false });
 }
 
-export type UnlockOptions = {
+type UnlockOptions = {
 	/**
 	 * When true (default), restore the scroll position from before the lock.
 	 * Pass false when the next action will scroll elsewhere (nav link) so we
@@ -186,6 +186,7 @@ export function scrollToSection(id: string, offset?: number) {
 	}
 
 	const reduce = prefersReducedMotion();
+	const path = window.location.pathname;
 
 	const run = () => {
 		const headerOffset = offset ?? getHeaderOffset();
@@ -200,7 +201,7 @@ export function scrollToSection(id: string, offset?: number) {
 
 		window.setTimeout(
 			() => {
-				if (window.location.pathname !== '/') return;
+				if (window.location.pathname !== path) return;
 				const next = `#${id}`;
 				if (window.location.hash !== next) {
 					window.history.replaceState(null, '', `${window.location.pathname}${next}`);

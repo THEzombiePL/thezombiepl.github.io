@@ -1,25 +1,28 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import Image from 'next/image';
 import { withBasePath } from '@/lib/basePath';
+import { getAllProjects } from '@/lib/mdx';
 
-const OG_DIR = path.join(process.cwd(), 'public/og/projects');
+export const metadata = { robots: { index: false } };
 
 export default function OgPreviewPage() {
-	const files = fs.readdirSync(OG_DIR).filter((f) => f.endsWith('.png'));
+	const files = ['home.png', ...getAllProjects().map(({ slug }) => `projects/${slug}.png`)];
 
 	return (
-		<main className="container py-24">
-			<h1 className="mb-10 text-3xl font-bold">OG Preview</h1>
+		<main className="container mx-auto px-6 py-16">
+			<h1 className="mb-10 text-3xl font-bold">Podgląd grafik do udostępniania</h1>
 
 			<div className="grid gap-10 md:grid-cols-2">
 				{files.map((file) => (
 					<div key={file} className="space-y-4">
-						<p className="text-sm text-muted-foreground">{file}</p>
+						<p>
+							{file === 'home.png'
+								? 'Strona główna · Discord, Facebook, X i Open Graph'
+								: file}
+						</p>
 
 						<div className="overflow-hidden rounded-xl border">
 							<Image
-								src={withBasePath(`/og/projects/${file}`)}
+								src={withBasePath(`/og/${file}`)}
 								alt={file}
 								width={1200}
 								height={630}

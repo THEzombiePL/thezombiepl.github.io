@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { z } from 'zod';
 import { type ProjectFrontmatter, projectSchema } from './projectSchema';
 
 export type Project = {
@@ -23,7 +24,9 @@ export function getAllProjects(): Project[] {
 			const parsed = projectSchema.safeParse(data);
 
 			if (!parsed.success) {
-				throw new Error(`Invalid frontmatter in ${file}:\n${parsed.error.format()}`);
+				throw new Error(
+					`Invalid frontmatter in ${file}:\n${z.prettifyError(parsed.error)}`,
+				);
 			}
 
 			const fm = parsed.data;
@@ -41,21 +44,7 @@ export function getAllProjects(): Project[] {
 
 			slugs.add(slug);
 
-			const hero =
-				fm.hero ??
-				(fm.images?.length
-					? {
-							src: fm.images[0].src,
-							caption: fm.images[0].caption,
-						}
-					: undefined);
-
-			return {
-				slug,
-				content,
-				...fm,
-				hero,
-			};
+			return { ...fm, slug, content, hero: fm.hero ?? fm.images?.[0] };
 		})
 		.filter((project) => !project.draft)
 		.sort((a, b) => {

@@ -4,6 +4,7 @@ export const projectSchema = z.object({
 	title: z.string(),
 	slug: z.string().optional(),
 	description: z.string(),
+	summary: z.string().optional(),
 	status: z
 		.enum(['rozwijany', 'w-trakcie', 'ukonczony', 'w-przygotowaniu'])
 		.optional()
@@ -19,6 +20,7 @@ export const projectSchema = z.object({
 			src: z.string(),
 			caption: z.string().optional(),
 			type: z.enum(['image', 'logo']).optional(),
+			background: z.string().optional(),
 		})
 		.optional(),
 	images: z

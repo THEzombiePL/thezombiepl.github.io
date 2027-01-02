@@ -45,13 +45,16 @@ export function Footer() {
 							</p>
 							<ul className="grid gap-2 text-sm">
 								<li>
-									<Link href="/#about" className="hover:text-primary transition">
+									<Link
+										href="/old/#about"
+										className="hover:text-primary transition"
+									>
 										O mnie
 									</Link>
 								</li>
 								<li>
 									<Link
-										href="/#projects"
+										href="/old/#projects"
 										className="hover:text-primary transition"
 									>
 										Projekty
@@ -59,7 +62,7 @@ export function Footer() {
 								</li>
 								<li>
 									<Link
-										href="/#contact"
+										href="/old/#contact"
 										className="hover:text-primary transition"
 									>
 										Kontakt

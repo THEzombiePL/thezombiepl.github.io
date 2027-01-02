@@ -1,456 +1,281 @@
 'use client';
-
+import {
+	ArrowLeft,
+	ArrowRight,
+	Expand,
+	ExternalLink,
+	Minus,
+	MoveHorizontal,
+	Plus,
+	X,
+} from 'lucide-react';
 import Image from 'next/image';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 import { withBasePath } from '@/lib/basePath';
+import s from './gallery.module.css';
 
-interface GalleryItem {
-	src: string;
-	caption?: string;
-}
+type GalleryItem = { src: string; caption?: string };
+type Point = { x: number; y: number };
+const initial = { scale: 1, x: 0, y: 0 };
+const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+const clamp = (value: number, max: number) => Math.max(-max, Math.min(max, value));
 
-interface ProjectGalleryProps {
-	images: GalleryItem[];
-}
+export function ProjectGallery({ images }: { images: GalleryItem[] }) {
+	const [index, setIndex] = useState(0);
+	const [open, setOpen] = useState(false);
+	const dialog = useRef<HTMLDialogElement>(null);
+	const image = useRef<HTMLImageElement>(null);
+	const points = useRef(new Map<number, Point>());
+	const start = useRef<Point | null>(null);
+	const lastTap = useRef(0);
+	const [view, setView] = useState(initial);
+	const multiple = images.length > 1;
+	const item = images[index];
 
-const MIN_SCALE = 1;
-const MAX_SCALE = 6;
-const DOUBLE_TAP_DELAY = 300;
-const SWIPE_THRESHOLD = 50;
-
-export function ProjectGallery({ images }: ProjectGalleryProps) {
-	const [active, setActive] = useState<number | null>(null);
-	const [scale, setScale] = useState(1);
-	const [offset, setOffset] = useState({ x: 0, y: 0 });
-	const [isPortrait, setIsPortrait] = useState(false);
-	const [touchStartX, setTouchStartX] = useState<number | null>(null);
-	const [touchStartY, setTouchStartY] = useState<number | null>(null);
-
-	const containerRef = useRef<HTMLDivElement>(null);
-
-	const lastTapRef = useRef(0);
-	const isPinchingRef = useRef(false);
-	const isDraggingRef = useRef(false);
-	const doubleTapTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-	const tapped = useRef(false);
-	const isSwiping = useRef(false);
-
-	const isOpen = active !== null;
-
-	/* =========================
-     RESET
-  ========================= */
-	const reset = useCallback(() => {
-		setScale(1);
-		setOffset({ x: 0, y: 0 });
-	}, []);
-
+	function select(i: number) {
+		points.current.clear();
+		start.current = null;
+		lastTap.current = 0;
+		setView(initial);
+		setIndex((i + images.length) % images.length);
+	}
+	function show(i: number) {
+		select(i);
+		dialog.current?.showModal();
+		setOpen(true);
+		window.history.pushState({ gallery: true }, '');
+	}
 	useEffect(() => {
-		if (active !== null) reset();
-	}, [active, reset]);
-
-	/* =========================
-     BODY + ESC + BACK
-  ========================= */
-	useEffect(() => {
-		if (!isOpen) return;
-
-		document.body.style.overflow = 'hidden';
-
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') {
-				setActive(null);
-			} else if (e.key === 'ArrowLeft' && active !== null) {
-				setActive(active > 0 ? active - 1 : images.length - 1);
-			} else if (e.key === 'ArrowRight' && active !== null) {
-				setActive(active < images.length - 1 ? active + 1 : 0);
-			}
-		};
-
-		window.addEventListener('keydown', onKey);
-
-		window.history.pushState({ modal: true }, '');
-		const onPop = () => setActive(null);
-		window.addEventListener('popstate', onPop);
-
+		if (!open) return;
+		const previous = document.documentElement.style.overflow;
+		document.documentElement.style.overflow = 'hidden';
+		const back = () => dialog.current?.close();
+		const reset = () => setView(initial);
+		window.addEventListener('popstate', back);
+		window.addEventListener('resize', reset);
 		return () => {
-			document.body.style.overflow = '';
-			window.removeEventListener('keydown', onKey);
-			window.removeEventListener('popstate', onPop);
-
-			if (doubleTapTimeoutRef.current) {
-				clearTimeout(doubleTapTimeoutRef.current);
-				doubleTapTimeoutRef.current = null;
-			}
+			document.documentElement.style.overflow = previous;
+			window.removeEventListener('popstate', back);
+			window.removeEventListener('resize', reset);
 		};
-	}, [isOpen, active, images.length]);
+	}, [open]);
 
-	/* =========================
-     CLAMP
-  ========================= */
-	const clampOffset = useCallback(
-		(x: number, y: number, s = scale) => {
-			const el = containerRef.current;
-			if (!el) return { x, y };
-
-			const { width, height } = el.getBoundingClientRect();
-			const maxX = ((s - 1) * width) / 2;
-			const maxY = ((s - 1) * height) / 2;
-
+	function transform(factor: number, dx = 0, dy = 0) {
+		const el = image.current,
+			frame = el?.parentElement;
+		if (!el || !frame) return;
+		const width = el.offsetWidth,
+			height = el.offsetHeight;
+		const w = frame.clientWidth,
+			h = frame.clientHeight;
+		setView((old) => {
+			const scale = Math.min(6, Math.max(1, old.scale * factor));
+			if (scale === 1) return initial;
 			return {
-				x: Math.max(-maxX, Math.min(maxX, x)),
-				y: Math.max(-maxY, Math.min(maxY, y)),
+				scale,
+				x: clamp((old.x * scale) / old.scale + dx, Math.max(0, (width * scale - w) / 2)),
+				y: clamp((old.y * scale) / old.scale + dy, Math.max(0, (height * scale - h) / 2)),
 			};
-		},
-		[scale],
-	);
-
-	/* =========================
-     DOUBLE TAP / CLICK
-  ========================= */
-	const handleTap = useCallback(() => {
-		if (scale === 1) {
-			setScale(2.5);
-			setOffset({ x: 0, y: 0 });
-		} else {
-			reset();
+		});
+	}
+	function move(e: PointerEvent) {
+		const touches = points.current;
+		const prev = touches.get(e.pointerId);
+		if (!prev) return;
+		const next = { x: e.clientX, y: e.clientY };
+		touches.set(e.pointerId, next);
+		if (touches.size === 1 && view.scale > 1) transform(1, next.x - prev.x, next.y - prev.y);
+		if (touches.size === 2) {
+			const [a, b] = touches.values();
+			const other = a === next ? b : a;
+			transform(
+				distance(next, other) / Math.max(1, distance(prev, other)),
+				(next.x - prev.x) / 2,
+				(next.y - prev.y) / 2,
+			);
 		}
-	}, [scale, reset]);
-
-	/* =========================
-     DESKTOP: PAN + ZOOM
-  ========================= */
-	const panStart = useRef<{ x: number; y: number } | null>(null);
-
-	const onMouseDown = (e: React.MouseEvent) => {
-		if (scale === 1) return;
-		e.preventDefault();
-		isDraggingRef.current = true;
-		panStart.current = { x: e.clientX, y: e.clientY };
-	};
-
-	useEffect(() => {
-		if (!isOpen) return;
-
-		const onGlobalMouseMove = (e: MouseEvent) => {
-			if (!isDraggingRef.current || !panStart.current) return;
-
-			const dx = e.clientX - panStart.current.x;
-			const dy = e.clientY - panStart.current.y;
-
-			panStart.current = { x: e.clientX, y: e.clientY };
-			setOffset((o) => clampOffset(o.x + dx, o.y + dy));
-		};
-
-		const onGlobalMouseUp = () => {
-			isDraggingRef.current = false;
-			panStart.current = null;
-		};
-
-		window.addEventListener('mousemove', onGlobalMouseMove);
-		window.addEventListener('mouseup', onGlobalMouseUp);
-
-		return () => {
-			window.removeEventListener('mousemove', onGlobalMouseMove);
-			window.removeEventListener('mouseup', onGlobalMouseUp);
-		};
-	}, [isOpen, clampOffset]);
-
-	const onWheel = (e: React.WheelEvent) => {
-		e.preventDefault();
-		const delta = -e.deltaY * 0.001;
-		const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale + delta));
-		setScale(nextScale);
-		setOffset((o) => clampOffset(o.x, o.y, nextScale));
-	};
-
-	/* =========================
-     MOBILE: PINCH + PAN (2 palce) + DOUBLE TAP + SWIPE
-  ========================= */
-	const pinchRef = useRef<{
-		distance: number;
-		scale: number;
-		lastX: number;
-		lastY: number;
-	} | null>(null);
-
-	const dist = (a: React.Touch | Touch, b: React.Touch | Touch) =>
-		Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-
-	const onTouchStart = (e: React.TouchEvent) => {
-		e.stopPropagation();
-
-		if (doubleTapTimeoutRef.current) {
-			clearTimeout(doubleTapTimeoutRef.current);
-			doubleTapTimeoutRef.current = null;
-		}
-
-		if (e.touches.length === 1 && scale === 1 && !isSwiping.current) {
-			const now = Date.now();
-			const timeSinceLastTap = now - lastTapRef.current;
-
-			if (timeSinceLastTap < DOUBLE_TAP_DELAY && timeSinceLastTap > 0) {
-				lastTapRef.current = 0;
-				tapped.current = true;
-				handleTap();
-				e.preventDefault();
+	}
+	function release(e: PointerEvent) {
+		points.current.delete(e.pointerId);
+		const from = start.current;
+		start.current = null;
+		if (!from) return;
+		const dx = e.clientX - from.x,
+			dy = e.clientY - from.y;
+		if (multiple && view.scale === 1 && Math.abs(dx) > Math.max(48, Math.abs(dy))) {
+			select(index + (dx < 0 ? 1 : -1));
+		} else if (Math.hypot(dx, dy) < 6) {
+			if (e.target !== image.current && view.scale === 1) {
+				dialog.current?.close();
 				return;
 			}
-
-			lastTapRef.current = now;
-
-			doubleTapTimeoutRef.current = setTimeout(() => {
-				lastTapRef.current = 0;
-			}, DOUBLE_TAP_DELAY);
+			if (lastTap.current && e.timeStamp - lastTap.current < 320) {
+				if (view.scale > 1) setView(initial);
+				else transform(2.5);
+				lastTap.current = 0;
+			} else lastTap.current = e.timeStamp;
 		}
+	}
+	if (!item) return null;
 
-		if (e.touches.length === 1 && scale === 1) {
-			setTouchStartX(e.touches[0].clientX);
-			setTouchStartY(e.touches[0].clientY);
-		}
-
-		if (e.touches.length === 2) {
-			const a = e.touches[0];
-			const b = e.touches[1];
-			isPinchingRef.current = true;
-			pinchRef.current = {
-				distance: dist(a, b),
-				scale,
-				lastX: (a.clientX + b.clientX) / 2,
-				lastY: (a.clientY + b.clientY) / 2,
-			};
-		}
-	};
-
-	const onTouchMove = (e: React.TouchEvent) => {
-		if (e.touches.length === 1 && scale === 1 && touchStartX !== null && touchStartY !== null) {
-			const currentX = e.touches[0].clientX;
-			const currentY = e.touches[0].clientY;
-			const deltaX = currentX - touchStartX;
-			const deltaY = currentY - touchStartY;
-
-			if (Math.abs(deltaX) > Math.abs(deltaY)) {
-				e.preventDefault();
-				isSwiping.current = true;
-			}
-		}
-
-		if (!isPinchingRef.current || !pinchRef.current || e.touches.length !== 2) return;
-
-		e.preventDefault();
-
-		const a = e.touches[0];
-		const b = e.touches[1];
-
-		const d = dist(a, b);
-		const ratio = d / pinchRef.current.distance;
-		const nextScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, pinchRef.current.scale * ratio));
-
-		const cx = (a.clientX + b.clientX) / 2;
-		const cy = (a.clientY + b.clientY) / 2;
-
-		const dx = cx - pinchRef.current.lastX;
-		const dy = cy - pinchRef.current.lastY;
-
-		pinchRef.current.distance = d;
-		pinchRef.current.scale = nextScale;
-		pinchRef.current.lastX = cx;
-		pinchRef.current.lastY = cy;
-
-		setScale(nextScale);
-		setOffset((o) => clampOffset(o.x + dx, o.y + dy, nextScale));
-	};
-
-	const onTouchEnd = (e: React.TouchEvent) => {
-		if (tapped.current) {
-			e.preventDefault();
-			tapped.current = false;
-		}
-
-		if (scale === 1 && touchStartX !== null && active !== null) {
-			const touchEndX = e.changedTouches[0]?.clientX || 0;
-			const deltaX = touchEndX - touchStartX;
-
-			if (Math.abs(deltaX) > SWIPE_THRESHOLD) {
-				if (deltaX > 0) {
-					setActive((prev) =>
-						prev !== null ? (prev > 0 ? prev - 1 : images.length - 1) : null,
-					);
-				} else {
-					setActive((prev) =>
-						prev !== null ? (prev < images.length - 1 ? prev + 1 : 0) : null,
-					);
-				}
-			}
-		}
-
-		setTouchStartX(null);
-		setTouchStartY(null);
-		isPinchingRef.current = false;
-		pinchRef.current = null;
-		isSwiping.current = false;
-	};
-
-	/* =========================
-    RENDER
-  	========================= */
 	return (
-		<section className="space-y-8">
+		<section className={s.gallery}>
 			<h2 className="text-xl font-semibold">Galeria realizacji</h2>
-
-			{/* GRID */}
-			<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				{images.map((img, i) => (
+			<div className={s.grid}>
+				{images.map((photo, i) => (
 					<button
-						key={withBasePath(img.src)}
 						type="button"
-						onClick={() => setActive(i)}
-						className="group relative block w-full cursor-pointer overflow-hidden rounded-xl border-0 bg-transparent p-0"
+						className={s.thumb}
+						key={photo.src}
+						onClick={() => show(i)}
+						aria-haspopup="dialog"
 					>
-						<div className="relative aspect-4/3 w-full overflow-hidden bg-gray-100">
-							<Image
-								src={withBasePath(img.src)}
-								alt={img.caption ?? ''}
-								fill
-								sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-								className="object-cover transition-transform duration-300 group-hover:scale-105"
-							/>
-						</div>
-						{img.caption && (
-							<div className="absolute bottom-0 left-0 right-0 bg-linear-to-t from-black/60 to-transparent p-4">
-								<p className="text-sm text-white">{img.caption}</p>
-							</div>
-						)}
+						<Image
+							src={withBasePath(photo.src)}
+							width={1280}
+							height={720}
+							sizes={
+								multiple
+									? '(max-width:640px) 90vw, 550px'
+									: '(max-width:1100px) 90vw, 1100px'
+							}
+							alt=""
+						/>
+						<span>
+							{photo.caption ?? `Zdjęcie ${i + 1}`} <Expand size={20} />
+						</span>
 					</button>
 				))}
 			</div>
-
-			{/* LIGHTBOX */}
-			{isOpen && active !== null && (
-				<div className="fixed inset-0 z-50">
-					{/* BACKDROP */}
+			<dialog
+				ref={dialog}
+				className={s.viewer}
+				aria-label="Podgląd zdjęć"
+				onClose={() => {
+					setOpen(false);
+					if (history.state?.gallery) history.back();
+				}}
+				onKeyDown={(e) => {
+					if (multiple && e.key === 'ArrowLeft') select(index - 1);
+					if (multiple && e.key === 'ArrowRight') select(index + 1);
+					if (e.key === '+' || e.key === '=') transform(1.5);
+					if (e.key === '-') transform(1 / 1.5);
+					if (e.key === '0') setView(initial);
+				}}
+			>
+				<div className={s.bar}>
+					<strong aria-live="polite">{item.caption ?? 'Podgląd zdjęcia'}</strong>
+					<a
+						href={withBasePath(item.src)}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label="Otwórz oryginał w nowej karcie"
+					>
+						<ExternalLink size={20} />
+					</a>
 					<button
 						type="button"
-						className="absolute inset-0 z-0 bg-black/90"
-						onClick={() => setActive(null)}
+						onClick={() => dialog.current?.close()}
 						aria-label="Zamknij galerię"
-					/>
-
-					{/* IMAGE CONTAINER */}
-					<div
-						ref={containerRef}
-						className="relative z-10 mx-auto flex h-full max-w-6xl items-center justify-center px-4 touch-none"
 					>
-						{/* DESKTOP NAVIGATION ARROWS */}
-						<button
-							type="button"
-							onClick={() => setActive(active > 0 ? active - 1 : images.length - 1)}
-							className="absolute left-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/70 p-3 text-white transition-colors hover:bg-black/90 hidden md:block"
-							aria-label="Poprzedni obrazek"
-						>
-							←
-						</button>
-
-						<button
-							type="button"
-							onClick={() => setActive(active < images.length - 1 ? active + 1 : 0)}
-							className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/70 p-3 text-white transition-colors hover:bg-black/90 hidden md:block"
-							aria-label="Następny obrazek"
-						>
-							→
-						</button>
-
-						{/* IMAGE */}
-						<section
-							tabIndex={-1}
-							aria-label="Obraz do przybliżenia i przesuwania"
-							className={`relative w-full outline-none ${
-								scale === 1
-									? 'cursor-zoom-in'
-									: isDraggingRef.current
-										? 'cursor-grabbing'
-										: 'cursor-grab'
-							}`}
-							onWheel={onWheel}
-							onMouseDown={onMouseDown}
-							onTouchStart={onTouchStart}
-							onTouchMove={onTouchMove}
-							onTouchEnd={onTouchEnd}
-							onDoubleClick={handleTap}
-						>
-							<div
-								className={`relative w-full overflow-hidden rounded-xl bg-black ${
-									isPortrait ? 'aspect-9/16 max-h-[90vh]' : 'aspect-16/10'
-								}`}
-							>
-								<Image
-									src={withBasePath(images[active].src)}
-									alt=""
-									fill
-									sizes="100vw"
-									className="object-contain"
-									onLoad={(e: React.SyntheticEvent<HTMLImageElement>) => {
-										const img = e.currentTarget as HTMLImageElement;
-										const ratio = img.naturalHeight / img.naturalWidth;
-										setIsPortrait(
-											ratio > 1.2 || (ratio >= 0.9 && ratio <= 1.1),
-										);
-									}}
-									style={{
-										transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`,
-									}}
-								/>
-							</div>
-						</section>
-					</div>
-
-					{/* UI */}
-					<button
-						type="button"
-						onClick={() => {
-							reset();
-							setActive(null);
-						}}
-						className="absolute right-4 top-4 z-20 rounded-full bg-black/70 p-3 text-white transition-colors hover:bg-black/90"
-					>
-						✕
+						<X />
 					</button>
-
-					{/* Image counter */}
-					<div className="absolute left-1/2 top-4 z-20 -translate-x-1/2 rounded-full bg-black/70 px-4 py-2 text-sm text-white">
-						{active + 1} / {images.length}
-					</div>
-
-					{scale > 1 && (
+				</div>
+				<div
+					className={s.viewport}
+					data-zoomed={view.scale > 1}
+					onWheel={(e) => transform(Math.exp(-e.deltaY * 0.002))}
+					onPointerDown={(e) => {
+						if (e.button !== 0) return;
+						if (e.target instanceof Element) e.target.setPointerCapture(e.pointerId);
+						const point = { x: e.clientX, y: e.clientY };
+						points.current.set(e.pointerId, point);
+						start.current = points.current.size === 1 ? point : null;
+					}}
+					onPointerMove={move}
+					onPointerUp={release}
+					onPointerCancel={() => {
+						points.current.clear();
+						start.current = null;
+					}}
+				>
+					{open && (
+						<Image
+							key={item.src}
+							ref={image}
+							alt={item.caption ?? 'Zdjęcie realizacji'}
+							src={withBasePath(item.src)}
+							width={1600}
+							height={900}
+							unoptimized
+							loading="eager"
+							draggable={false}
+							style={
+								view.scale > 1
+									? {
+											transform: `translate3d(${view.x}px, ${view.y}px, 0) scale(${view.scale})`,
+										}
+									: undefined
+							}
+						/>
+					)}
+				</div>
+				<div className={s.tools}>
+					{multiple && (
+						<p className={s.swipeHint}>
+							<MoveHorizontal size={18} aria-hidden="true" />
+							Przesuń w lewo lub w prawo
+						</p>
+					)}
+					{multiple && (
 						<button
 							type="button"
-							onClick={reset}
-							className="absolute bottom-6 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/80 px-4 py-2 text-sm text-white transition-colors hover:bg-black/90"
+							onClick={() => select(index - 1)}
+							aria-label="Poprzednie zdjęcie"
 						>
-							Reset zoom
+							<ArrowLeft />
 						</button>
 					)}
-
-					<div className="absolute bottom-6 right-4 z-20 text-sm text-white/60">
-						{Math.round(scale * 100)}%
-					</div>
-
-					{/* Mobile navigation dots */}
-					<div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 space-x-2 md:hidden">
-						{images.map((img, index) => (
+					<button
+						type="button"
+						disabled={view.scale === 1}
+						onClick={() => transform(1 / 1.5)}
+						aria-label="Pomniejsz"
+					>
+						<Minus />
+					</button>
+					<button
+						type="button"
+						onClick={() => setView(initial)}
+						aria-label="Dopasuj zdjęcie"
+						title="Dopasuj zdjęcie"
+					>
+						{Math.round(view.scale * 100)}%
+					</button>
+					<button
+						type="button"
+						disabled={view.scale === 6}
+						onClick={() => transform(1.5)}
+						aria-label="Powiększ"
+					>
+						<Plus />
+					</button>
+					{multiple && (
+						<>
+							<span>
+								{index + 1} / {images.length}
+							</span>
 							<button
-								key={img.src}
 								type="button"
-								onClick={() => setActive(index)}
-								className={`h-2 w-2 rounded-full transition-all ${
-									index === active ? 'bg-white scale-125' : 'bg-white/40'
-								}`}
-								aria-label={`Przejdź do obrazek ${index + 1}`}
-							/>
-						))}
-					</div>
+								onClick={() => select(index + 1)}
+								aria-label="Następne zdjęcie"
+							>
+								<ArrowRight />
+							</button>
+						</>
+					)}
 				</div>
-			)}
+			</dialog>
 		</section>
 	);
 }

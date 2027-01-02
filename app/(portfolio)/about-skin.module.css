@@ -1,0 +1,81 @@
+.portrait {
+	position: relative;
+	flex: none;
+	font-size: clamp(5px, 0.53vw, 8px);
+	width: 20em;
+	height: 34em;
+	pointer-events: none;
+	user-select: none;
+}
+.portrait::before {
+	content: "";
+	position: absolute;
+	inset: auto 0 -1em;
+	height: 5em;
+	background: radial-gradient(ellipse, #030f1099, transparent 70%);
+}
+/* Clip the outer box so the six parts inside keep their 3D depth. */
+.portrait[data-building] {
+	clip-path: polygon(
+		-10% -10%,
+		110% -10%,
+		110% var(--row),
+		85% var(--row),
+		85% calc(var(--row) - 1em),
+		75% calc(var(--row) - 1em),
+		75% calc(var(--row) + 1em),
+		65% calc(var(--row) + 1em),
+		65% var(--row),
+		50% var(--row),
+		50% calc(var(--row) + 2em),
+		40% calc(var(--row) + 2em),
+		40% calc(var(--row) - 1em),
+		30% calc(var(--row) - 1em),
+		30% var(--row),
+		15% var(--row),
+		15% calc(var(--row) + 1em),
+		-10% calc(var(--row) + 1em)
+	);
+}
+.model {
+	position: absolute;
+	inset: 1em 2em;
+	transform-style: preserve-3d;
+	transform: rotateX(-9deg) rotateY(28deg);
+}
+.model > div {
+	position: absolute;
+	transform-origin: center 2em;
+}
+.head {
+	left: 4em;
+	transform: rotateY(-14deg) rotateZ(5deg);
+}
+.body {
+	top: 8em;
+	left: 4em;
+}
+.rightArm {
+	top: 8em;
+	transform: rotateZ(9deg) rotateX(14deg);
+}
+.leftArm {
+	top: 8em;
+	right: 0;
+	transform: rotateZ(-8deg) rotateX(-14deg);
+}
+.rightLeg {
+	top: 20em;
+	left: 4em;
+	transform: rotateX(-20deg);
+}
+.leftLeg {
+	top: 20em;
+	right: 4em;
+	transform: rotateX(20deg);
+}
+@media (max-width: 800px) {
+	.portrait {
+		font-size: clamp(4px, 1.25vw, 6px);
+	}
+}

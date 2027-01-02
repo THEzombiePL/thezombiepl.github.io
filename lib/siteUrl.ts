@@ -1,6 +1,6 @@
 import { getBasePath } from './basePath';
 
-export function getSiteUrl(): string {
+function getSiteUrl(): string {
 	const explicit = process.env.NEXT_PUBLIC_SITE_URL;
 	if (explicit) {
 		const url = explicit.startsWith('http') ? explicit : `https://${explicit}`;
@@ -25,7 +25,7 @@ export function getSiteUrl(): string {
 		return `https://${process.env.VERCEL_URL}`;
 	}
 
-	return 'http://localhost:3000';
+	return 'https://thezombiepl.github.io';
 }
 
 export function getMetadataBase(): URL {

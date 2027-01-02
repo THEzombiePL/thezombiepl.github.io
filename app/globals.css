@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -8,7 +6,7 @@
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
-	--font-sans: var(--font-sans);
+	--font-sans: var(--font-geist-sans);
 	--font-mono: var(--font-geist-mono);
 	--color-sidebar-ring: var(--sidebar-ring);
 	--color-sidebar-border: var(--sidebar-border);
@@ -167,32 +165,4 @@ html {
 	.content {
 		@apply mx-auto w-full max-w-5xl px-6;
 	}
-}
-
-@keyframes shimmer {
-	0% {
-		transform: translateX(-100%);
-	}
-	100% {
-		transform: translateX(300%);
-	}
-}
-
-.animate-shimmer {
-	animation: shimmer 1.6s infinite;
-}
-
-@keyframes gradient {
-	0% {
-		opacity: 0.45;
-	}
-	50% {
-		opacity: 0.8;
-	}
-	100% {
-		opacity: 0.45;
-	}
-}
-.animate-gradient {
-	animation: gradient 6s ease-in-out infinite;
 }

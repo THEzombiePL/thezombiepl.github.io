@@ -1,13 +1,11 @@
 import type { KnipConfig } from 'knip';
 
 const config: KnipConfig = {
-	entry: ['app/**/page.tsx', 'app/**/layout.tsx', 'app/**/route.ts', 'app/**/not-found.tsx'],
-
+	entry: ['lib/imageLoader.ts'],
 	project: ['**/*.ts', '**/*.tsx'],
 
-	ignore: ['.next/**', 'node_modules/**'],
-
-	ignoreDependencies: ['tw-animate-css', 'shadcn'],
+	// Imported in app/globals.css.
+	ignoreDependencies: ['tailwindcss', '@tailwindcss/typography'],
 };
 
 export default config;

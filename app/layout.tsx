@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
-import { Header } from '@/components/header/Header';
 import './globals.css';
-import { BackgroundGrid } from '@/components/BackgroundGrid';
-import { Footer } from '@/components/footer/Footer';
 import { getMetadataBase } from '@/lib/siteUrl';
 
 const geistSans = Geist({
@@ -17,10 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const viewport: Viewport = {
-	themeColor: [
-		{ media: '(prefers-color-scheme: dark)', color: '#009869' },
-		{ media: '(prefers-color-scheme: light)', color: '#00468C' },
-	],
+	themeColor: '#071413',
 	width: 'device-width',
 	initialScale: 1,
 };
@@ -52,10 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 	return (
 		<html lang="pl" className="dark">
 			<body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-				<Header />
-				<BackgroundGrid />
-				<main className="pt-12 sm:pt-14 md:pt-16">{children}</main>
-				<Footer />
+				{children}
 			</body>
 		</html>
 	);
