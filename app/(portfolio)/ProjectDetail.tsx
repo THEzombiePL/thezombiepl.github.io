@@ -107,9 +107,7 @@ export default async function ProjectDetail({ params }: Props) {
 					</div>
 				)}
 			</section>
-			{p.preview && p.slug !== 'cordkit' && (
-				<ProjectPreview url={p.preview} title={p.previewTitle ?? p.title} />
-			)}
+			{p.preview && <ProjectPreview url={p.preview} title={p.previewTitle ?? p.title} />}
 			{p.images?.length && <ProjectGallery images={p.images} />}
 			{p.content.trim() && (
 				<article className="prose prose-invert mx-auto w-full">
