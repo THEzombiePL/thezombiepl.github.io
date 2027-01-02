@@ -49,27 +49,31 @@ export function useScrollSpy(sections: SectionSpyEntry[]) {
 			if (isDocumentScrollLocked()) return;
 
 			const offset = getHeaderOffset(4);
-			const triggerRatio = window.innerWidth < 768 ? 0.22 : 0.18;
-			const triggerLine = offset + window.innerHeight * triggerRatio;
+			const isMobile = window.innerWidth < 768;
+			const triggerLine = offset + window.innerHeight * (isMobile ? 0.42 : 0.25);
+			const lastTriggerLine = offset + window.innerHeight * 0.22;
 
 			let currentNav: string | null = null;
+			const lastIndex = sections.length - 1;
 
-			for (const { id, navId } of sections) {
+			for (let i = 0; i < sections.length; i++) {
+				const { id, navId } = sections[i];
 				const el = document.getElementById(id);
 				if (!el) continue;
 
 				const rect = el.getBoundingClientRect();
-				// Last matching section wins (page order)
-				if (rect.top <= triggerLine && rect.bottom > offset) {
+				const line = i === lastIndex && lastIndex > 0 ? lastTriggerLine : triggerLine;
+				// Last section whose top passed its trigger line stays active until the next one starts
+				if (rect.top <= line) {
 					currentNav = navId;
 				}
 			}
 
 			const nearBottom =
-				window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80;
+				window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
 
 			if (nearBottom) {
-				currentNav = sections[sections.length - 1]?.navId ?? null;
+				currentNav = sections[lastIndex]?.navId ?? null;
 			}
 
 			if (!currentNav && window.scrollY < 80) {

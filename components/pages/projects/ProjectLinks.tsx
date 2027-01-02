@@ -1,4 +1,5 @@
-import { BookOpen, ExternalLink, Github } from 'lucide-react';
+import { BookOpen, ExternalLink } from 'lucide-react';
+import { FaGithub } from 'react-icons/fa6';
 
 interface Props {
 	repo?: string;
@@ -46,7 +47,7 @@ export function ProjectLinks({ repo, docs, demo }: Props) {
 						className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 hover:bg-accent"
 					>
 						Repozytorium
-						<Github className="h-4 w-4" />
+						<FaGithub className="h-4 w-4" />
 					</a>
 				)}
 			</div>
